@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mail.Ru: почта, поиск в интернете, новости, игры</title>
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/mrswwfqh/Mail-Ru-icon.png" />
+  <style>
+    /* Reset & Base 2010-2012 Mail.Ru */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: #ffffff;
+      color: #222222;
+      font-family: Arial, Tahoma, Verdana, sans-serif;
+      font-size: 12px;
+      line-height: 1.35;
+      -webkit-font-smoothing: none;
+    }
+
+    a {
+      color: #00468c;
+      text-decoration: underline;
+    }
+
+    a:hover {
+      color: #ff6600;
+    }
+
+    img {
+      border: 0;
+      display: block;
+    }
+
+    /* Progressive historical loading (ADSL 2010 effect) */
+    .stage {
+      opacity: 0;
+      transition: opacity 0.45s ease-in-out;
+    }
+
+    .stage.visible {
+      opacity: 1;
+    }
+
+    /* Wrapper centered like 2011 desktop portal */
+    .page-wrapper {
+      width: 100%;
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 0 8px 16px 8px;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 26px;
+      border-bottom: 1px solid #d5e2ee;
+      background: linear-gradient(to bottom, #fdfefe 0%, #f0f5fa 100%);
+      padding: 0 8px;
+      font-size: 11px;
+      margin-bottom: 8px;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .top-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .top-nav-links a {
+      text-decoration: none;
+      color: #00468c;
+      font-weight: normal;
+    }
+
+    .top-nav-links a.active-brand {
+      font-weight: bold;
+      color: #00468c;
+    }
+
+    .top-nav-links a:hover {
+      text-decoration: underline;
+      color: #ff6600;
+    }
+
+    .top-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: 12px;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #e9f1f8;
+      border: 1px solid #c6d7e8;
+      border-radius: 2px;
+      padding: 1px 4px;
+      font-size: 10px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: #00468c;
+      cursor: pointer;
+      font-family: Arial, Tahoma, sans-serif;
+      font-size: 10px;
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    .lang-btn:hover {
+      color: #ff6600;
+    }
+
+    .lang-btn.active {
+      background: #0066cc;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    /* Dropdown "Все проекты" */
+    .all-projects-wrap {
+      position: relative;
+      display: inline-block;
+    }
+
+    .projects-dropdown {
+      display: none;
+      position: absolute;
+      top: 18px;
+      left: 0;
+      background: #ffffff;
+      border: 1px solid #b8c9da;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      padding: 6px 10px;
+      z-index: 100;
+      min-width: 150px;
+    }
+
+    .projects-dropdown.open {
+      display: block;
+    }
+
+    .projects-dropdown a {
+      display: block;
+      padding: 2px 0;
+      font-size: 11px;
+    }
+
+    /* Main 3-column Grid */
+    .portal-layout {
+      display: grid;
+      grid-template-columns: 215px 1fr 250px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* LEFT COLUMN */
+    .col-left {
+      width: 215px;
+    }
+
+    /* Logo: displayed directly with NO box, background, border or padding */
+    .mail-logo-link {
+      display: inline-block;
+      margin-bottom: 8px;
+      line-height: 0;
+    }
+
+    .mail-logo-img {
+      max-width: 215px;
+      height: auto;
+      display: block;
+    }
+
+    /* Login Box */
+    .login-box {
+      border: 1px solid #b6cde3;
+      background: linear-gradient(to bottom, #ffffff 0%, #f4f8fc 100%);
+      border-radius: 3px;
+      padding: 8px;
+      margin-bottom: 12px;
+    }
+
+    .login-box-header {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: #0066cc;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .login-row {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 5px;
+    }
+
+    .login-input {
+      width: 100%;
+      height: 22px;
+      border: 1px solid #a6b9cc;
+      border-top-color: #889eb5;
+      background: #ffffff;
+      padding: 0 5px;
+      font-size: 11px;
+      font-family: Arial, Tahoma, sans-serif;
+      color: #222;
+      border-radius: 2px;
+    }
+
+    .login-select {
+      height: 22px;
+      border: 1px solid #a6b9cc;
+      background: #f5f9fc;
+      font-size: 11px;
+      font-family: Arial, Tahoma, sans-serif;
+      color: #222;
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    .login-submit-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .btn-login-blue {
+      background: linear-gradient(to bottom, #2f8be6 0%, #0b5cb5 100%);
+      border: 1px solid #094a91;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 11px;
+      height: 22px;
+      padding: 0 12px;
+      border-radius: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-login-blue:hover {
+      background: linear-gradient(to bottom, #3b96f0 0%, #1168c9 100%);
+    }
+
+    .login-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #d7e3ef;
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .register-promo {
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .register-promo a {
+      color: #e66800;
+      font-weight: bold;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .register-promo a:hover {
+      text-decoration: underline;
+    }
+
+    .register-promo small {
+      display: block;
+      color: #666;
+      font-size: 10px;
+      margin-top: 2px;
+    }
+
+    /* Left Column Services */
+    .services-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .service-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 11px;
+    }
+
+    .service-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .service-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .service-title {
+      font-weight: bold;
+      font-size: 12px;
+      color: #00468c;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .service-title:hover {
+      color: #ff6600;
+      text-decoration: underline;
+    }
+
+    .service-sub {
+      color: #666666;
+      font-size: 10px;
+      margin-top: 1px;
+    }
+
+    .service-sub a {
+      font-size: 10px;
+    }
+
+    .myworld-thumbs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      margin-top: 4px;
+    }
+
+    .myworld-thumb {
+      width: 100%;
+      height: 36px;
+      border: 1px solid #d0d9e2;
+      border-radius: 1px;
+      overflow: hidden;
+      display: block;
+    }
+
+    .services-divider {
+      border: 0;
+      border-top: 1px solid #e5ebf1;
+      margin: 1px 0;
+    }
+
+    /* CENTER COLUMN */
+    .col-center {
+      min-width: 0;
+    }
+
+    /* Search Bar */
+    .search-section {
+      margin-bottom: 12px;
+    }
+
+    .search-tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+
+    .search-tab {
+      background: transparent;
+      border: none;
+      color: #00468c;
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: Arial, Tahoma, sans-serif;
+      font-size: 11px;
+      padding: 0;
+    }
+
+    .search-tab:hover {
+      color: #ff6600;
+    }
+
+    .search-tab.active {
+      color: #222222;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: default;
+    }
+
+    .search-form {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .search-input {
+      flex: 1;
+      height: 30px;
+      border: 2px solid #f7a61c;
+      border-right: none;
+      padding: 0 8px;
+      font-size: 14px;
+      font-family: Arial, Tahoma, sans-serif;
+      color: #111;
+      outline: none;
+      background: #ffffff;
+    }
+
+    .search-btn {
+      width: 82px;
+      height: 30px;
+      border: 1px solid #d97300;
+      background: linear-gradient(to bottom, #ffc14d 0%, #ff9300 55%, #f07600 100%);
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 14px;
+      font-family: Arial, Tahoma, sans-serif;
+      cursor: pointer;
+      text-shadow: 0 -1px 0 rgba(160, 70, 0, 0.55);
+      border-radius: 0 2px 2px 0;
+    }
+
+    .search-btn:hover {
+      background: linear-gradient(to bottom, #ffcc66 0%, #ffa01a 55%, #fa8100 100%);
+    }
+
+    /* News Category Tabs */
+    .news-tabs {
+      display: flex;
+      align-items: flex-end;
+      border-bottom: 2px solid #2b7bc6;
+      margin-bottom: 8px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .news-tab {
+      background: linear-gradient(to bottom, #f7fafd 0%, #e7f0f9 100%);
+      border: 1px solid #c5d7e8;
+      border-bottom: none;
+      color: #00468c;
+      font-family: Arial, Tahoma, sans-serif;
+      font-size: 12px;
+      padding: 5px 11px 4px 11px;
+      cursor: pointer;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .news-tab:hover {
+      color: #ff6600;
+    }
+
+    .news-tab.active {
+      background: #2b7bc6;
+      border-color: #2b7bc6;
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .rss-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #666;
+      margin-bottom: 6px;
+      min-height: 15px;
+    }
+
+    .rss-refresh-btn {
+      background: none;
+      border: none;
+      color: #00468c;
+      font-size: 10px;
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: Arial, Tahoma, sans-serif;
+    }
+
+    .rss-refresh-btn:hover {
+      color: #ff6600;
+    }
+
+    /* News Feed Content */
+    .news-content {
+      transition: opacity 0.25s ease;
+    }
+
+    .news-content.loading-fade {
+      opacity: 0.45;
+    }
+
+    .lead-article {
+      display: flex;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px dotted #d3dce5;
+      align-items: flex-start;
+    }
+
+    .lead-thumb-link {
+      flex-shrink: 0;
+      width: 118px;
+      height: 82px;
+      border: 1px solid #d0d7df;
+      background: #f5f7fa;
+      overflow: hidden;
+      display: block;
+    }
+
+    .lead-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .lead-thumb.loaded {
+      opacity: 1;
+    }
+
+    .lead-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lead-title {
+      font-size: 13px;
+      font-weight: bold;
+      line-height: 1.3;
+      color: #00468c;
+      text-decoration: underline;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .lead-title:hover {
+      color: #ff6600;
+    }
+
+    .lead-desc {
+      font-size: 11px;
+      color: #444;
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .article-meta {
+      font-size: 10px;
+      color: #777777;
+    }
+
+    .news-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .news-list li {
+      padding: 3px 0;
+      border-bottom: 1px dotted #e8edf2;
+      font-size: 12px;
+      line-height: 1.32;
+    }
+
+    .news-list li a {
+      color: #00468c;
+      text-decoration: underline;
+    }
+
+    .news-list li a:hover {
+      color: #ff6600;
+    }
+
+    .news-cat-prefix {
+      color: #777777;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    .news-source-tag {
+      color: #888888;
+      font-size: 10px;
+      margin-left: 5px;
+      white-space: nowrap;
+    }
+
+    .news-empty-note {
+      font-size: 11px;
+      color: #666;
+      padding: 10px 0;
+    }
+
+    /* Info Strip (Weather / Currency / Horoscopes) */
+    .info-strip {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid #d7e2ec;
+    }
+
+    .info-city-line {
+      font-size: 11px;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .info-city-line strong {
+      color: #00468c;
+      font-size: 12px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .info-box-title {
+      color: #00468c;
+      font-size: 11px;
+      text-decoration: underline;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .weather-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .weather-temp {
+      font-size: 15px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    .currency-row {
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .cur-up {
+      color: #208a18;
+      font-size: 10px;
+    }
+
+    .cur-down {
+      color: #cc3300;
+      font-size: 10px;
+    }
+
+    .horoscope-text {
+      font-size: 10px;
+      color: #444;
+      line-height: 1.3;
+    }
+
+    .quick-services-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px dotted #d7e2ec;
+      font-size: 11px;
+    }
+
+    /* RIGHT COLUMN */
+    .col-right {
+      width: 250px;
+    }
+
+    /* Classic 2010-2012 Rectangular Ad Banner */
+    .ad-banner {
+      border: 1px solid #d4dde6;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #f9fcff 0%, #eaf3fc 100%);
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .ad-banner-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #00468c;
+      margin-bottom: 8px;
+    }
+
+    .ad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .ad-tile {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #ffffff;
+      border: 1px solid #dce6f0;
+      border-radius: 2px;
+      padding: 5px 6px;
+      text-decoration: none;
+      color: #222;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .ad-tile:hover {
+      border-color: #ff9900;
+      color: #ff6600;
+    }
+
+    .ad-install-btn {
+      display: inline-block;
+      background: linear-gradient(to bottom, #7cd12b 0%, #4ea80d 100%);
+      border: 1px solid #3f8a08;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 5px 22px;
+      border-radius: 3px;
+      text-decoration: none;
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .ad-install-btn:hover {
+      color: #ffffff;
+      background: linear-gradient(to bottom, #8ae038 0%, #58b812 100%);
+    }
+
+    .ad-badge {
+      font-size: 9px;
+      color: #888;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    /* Games Block */
+    .games-block-title {
+      font-size: 14px;
+      color: #0066cc;
+      margin-bottom: 7px;
+      text-decoration: none;
+      display: inline-block;
+      font-weight: normal;
+    }
+
+    .games-block-title:hover {
+      color: #ff6600;
+      text-decoration: underline;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .game-card {
+      text-decoration: none;
+      color: #00468c;
+      font-size: 11px;
+      display: block;
+    }
+
+    .game-card:hover .game-name {
+      color: #ff6600;
+      text-decoration: underline;
+    }
+
+    .game-thumb {
+      width: 100%;
+      height: 58px;
+      border: 1px solid #ccd6e0;
+      border-radius: 2px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 3px;
+      margin-bottom: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-tag {
+      font-size: 9px;
+      font-weight: bold;
+      color: #fff;
+      padding: 1px 4px;
+      border-radius: 1px;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 2;
+    }
+
+    .games-footer-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px 8px;
+      font-size: 11px;
+      border-top: 1px dotted #d9e2ec;
+      padding-top: 6px;
+    }
+
+    .games-footer-links span {
+      color: #888;
+      font-size: 10px;
+      margin-left: 2px;
+    }
+
+    /* Footer */
+    .portal-footer {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px solid #dce5ee;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 10px;
+      color: #888;
+    }
+
+    .portal-footer a {
+      color: #777;
+      text-decoration: none;
+      margin-right: 10px;
+    }
+
+    .portal-footer a:hover {
+      color: #00468c;
+      text-decoration: underline;
+    }
+
+    /* Subtle message toast (no alert/confirm) */
+    .status-note {
+      display: none;
+      margin-top: 6px;
+      padding: 5px 8px;
+      background: #fff9e6;
+      border: 1px solid #eed27a;
+      color: #5a4600;
+      font-size: 10px;
+      border-radius: 2px;
+    }
+
+    /* Responsive fallback */
+    @media (max-width: 900px) {
+      .portal-layout {
+        grid-template-columns: 1fr;
+      }
+      .col-left, .col-right {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+    <!-- TOP BAR -->
+    <header class="top-bar stage" id="stage-topbar">
+      <nav class="top-nav-links" aria-label="Mail.Ru Navigation">
+        <a href="https://mail.ru/" target="_blank" rel="noopener" class="active-brand" data-i18n="nav_mailru">Mail.Ru</a>
+        <a href="https://e.mail.ru/" target="_blank" rel="noopener" data-i18n="nav_mail">Почта</a>
+        <a href="https://my.mail.ru/" target="_blank" rel="noopener" data-i18n="nav_myworld">Мой Мир</a>
+        <a href="https://ok.ru/" target="_blank" rel="noopener" data-i18n="nav_ok">Одноклассники</a>
+        <a href="https://games.mail.ru/" target="_blank" rel="noopener" data-i18n="nav_games">Игры</a>
+        <a href="https://love.mail.ru/" target="_blank" rel="noopener" data-i18n="nav_dating">Знакомства</a>
+        <a href="https://news.mail.ru/" target="_blank" rel="noopener" data-i18n="nav_news">Новости</a>
+        <a href="https://go.mail.ru/" target="_blank" rel="noopener" data-i18n="nav_search">Поиск</a>
+        <div class="all-projects-wrap">
+          <a href="#" id="all-projects-toggle" data-i18n="nav_all">Все проекты ▾</a>
+          <div class="projects-dropdown" id="all-projects-menu">
+            <a href="https://auto.mail.ru/" target="_blank" rel="noopener" data-i18n="cat_auto">Авто</a>
+            <a href="https://sportmail.ru/" target="_blank" rel="noopener" data-i18n="cat_sport">Спорт</a>
+            <a href="https://afisha.mail.ru/" target="_blank" rel="noopener" data-i18n="cat_afisha">Афиша</a>
+            <a href="https://lady.mail.ru/" target="_blank" rel="noopener" data-i18n="cat_lady">Леди</a>
+            <a href="https://hi-tech.mail.ru/" target="_blank" rel="noopener" data-i18n="cat_hitech">Hi-Tech</a>
+            <a href="https://pogoda.mail.ru/" target="_blank" rel="noopener" data-i18n="info_weather">Погода</a>
+            <a href="https://tv.mail.ru/" target="_blank" rel="noopener" data-i18n="info_tv">ТВ программа</a>
+            <a href="https://horo.mail.ru/" target="_blank" rel="noopener" data-i18n="info_horoscope">Гороскопы</a>
+          </div>
+        </div>
+      </nav>
+      <div class="top-nav-right">
+        <div class="lang-switcher" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="ru">RU</button>
+          <button type="button" class="lang-btn" data-lang="pl">PL</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a href="https://account.mail.ru/signup" target="_blank" rel="noopener" data-i18n="nav_register">Регистрация</a>
+        <a href="https://e.mail.ru/" target="_blank" rel="noopener" data-i18n="nav_login">Вход</a>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN LAYOUT -->
+    <main class="portal-layout">
+      <!-- LEFT COLUMN (215px) -->
+      <aside class="col-left">
+        <!-- Logo Mail.Ru 2011: direct image, no extra box/frame/background -->
+        <div class="stage" id="stage-logo">
+          <a href="https://mail.ru/" target="_blank" rel="noopener" class="mail-logo-link">
+            <img src="https://i.postimg.cc/7h6X23cq/Mailru2011.png" alt="Mail.Ru" class="mail-logo-img" />
+          </a>
+        </div>
+
+        <div class="stage" id="stage-left">
+          <!-- Login / Почта block -->
+          <section class="login-box" aria-label="Mail.Ru Login">
+            <div class="login-box-header">
+              <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true">
+                <rect x="0.5" y="0.5" width="15" height="11" rx="1.5" fill="#e8f3fc" stroke="#2c7ec8" />
+                <path d="M1 1.5 L8 7 L15 1.5" fill="none" stroke="#2c7ec8" stroke-width="1.2" />
+              </svg>
+              <span data-i18n="login_title">Почта</span>
+            </div>
+            <form id="mail-login-form" autocomplete="off">
+              <div class="login-row">
+                <input type="text" class="login-input" id="login-username" data-i18n-placeholder="login_user_placeholder" placeholder="имя ящика" />
+                <select class="login-select" id="login-domain" aria-label="Domain">
+                  <option value="@mail.ru">@mail.ru</option>
+                  <option value="@inbox.ru">@inbox.ru</option>
+                  <option value="@list.ru">@list.ru</option>
+                  <option value="@bk.ru">@bk.ru</option>
+                </select>
+              </div>
+              <div class="login-submit-row">
+                <input type="password" class="login-input" id="login-password" data-i18n-placeholder="login_pass_placeholder" placeholder="пароль" />
+                <button type="submit" class="btn-login-blue" data-i18n="login_btn">Войти</button>
+              </div>
+              <div class="login-options">
+                <a href="https://account.mail.ru/recovery" target="_blank" rel="noopener" data-i18n="login_forgot">Забыли пароль?</a>
+                <label class="remember-label">
+                  <input type="checkbox" id="login-remember" checked />
+                  <span data-i18n="login_remember">запомнить</span>
+                </label>
+              </div>
+            </form>
+            <div class="register-promo">
+              <a href="https://account.mail.ru/signup" target="_blank" rel="noopener" data-i18n="login_register">Регистрация в почте</a>
+              <small data-i18n="login_register_sub">с яркими темами оформления</small>
+            </div>
+            <div class="status-note" id="login-redirect-note"></div>
+          </section>
+
+          <!-- Services -->
+          <section class="services-list" aria-label="Mail.Ru Services">
+            <!-- Агент Mail.Ru -->
+            <div class="service-item">
+              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="10.5" fill="#21a62a" />
+                <path d="M12 6.2c-3.3 0-5.8 2.5-5.8 5.8 0 3.2 2.4 5.7 5.7 5.7 1.4 0 2.7-.5 3.6-1.3l-.9-1.1c-.7.6-1.6.9-2.6.9-2.4 0-4.2-1.8-4.2-4.2 0-2.4 1.8-4.3 4.2-4.3 2.2 0 3.8 1.5 3.8 3.6 0 1.2-.5 1.8-1.1 1.8-.4 0-.7-.3-.7-1V9.3h-1.4v.6c-.4-.5-1-.8-1.8-.8-1.5 0-2.6 1.2-2.6 2.9 0 1.7 1.1 2.9 2.5 2.9.8 0 1.5-.4 1.9-.9.2.6.8 1 1.6 1 1.5 0 2.5-1.2 2.5-3.3 0-3-2.1-5.5-5.2-5.5zm-.6 7.3c-.8 0-1.3-.6-1.3-1.5s.5-1.5 1.3-1.5c.8 0 1.3.6 1.3 1.5s-.5 1.5-1.3 1.5z" fill="#fff"/>
+              </svg>
+              <div class="service-body">
+                <a href="https://agent.mail.ru/" target="_blank" rel="noopener" class="service-title" data-i18n="srv_agent">Агент Mail.Ru</a>
+                <div class="service-sub" data-i18n="srv_agent_sub">звонки по всему миру</div>
+              </div>
+            </div>
+
+            <hr class="services-divider" />
+
+            <!-- Мой Мир -->
+            <div class="service-item">
+              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="3" fill="#2384e0" />
+                <circle cx="8.5" cy="9" r="1.7" fill="#fff" />
+                <circle cx="15.5" cy="9" r="1.7" fill="#fff" />
+                <path d="M7.2 14.2c1.2 2 3 3 4.8 3s3.6-1 4.8-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <div class="service-body">
+                <a href="https://my.mail.ru/" target="_blank" rel="noopener" class="service-title" data-i18n="srv_myworld">Мой Мир</a>
+                <div class="service-sub" data-i18n="srv_myworld_sub">Популярные фото:</div>
+                <div class="myworld-thumbs">
+                  <a href="https://my.mail.ru/" target="_blank" rel="noopener" class="myworld-thumb" title="Мой Мир">
+                    <svg viewBox="0 0 60 36" width="100%" height="100%">
+                      <rect width="60" height="36" fill="#6b8e4e"/>
+                      <circle cx="44" cy="10" r="6" fill="#f7e38d"/>
+                      <path d="M0 28 Q18 16 36 27 T60 24 L60 36 L0 36 Z" fill="#3f5d2a"/>
+                    </svg>
+                  </a>
+                  <a href="https://my.mail.ru/" target="_blank" rel="noopener" class="myworld-thumb" title="Мой Мир">
+                    <svg viewBox="0 0 60 36" width="100%" height="100%">
+                      <rect width="60" height="36" fill="#f0d9e8"/>
+                      <circle cx="30" cy="18" r="11" fill="#d972a6"/>
+                      <circle cx="30" cy="18" r="5" fill="#f9e6ef"/>
+                    </svg>
+                  </a>
+                  <a href="https://my.mail.ru/" target="_blank" rel="noopener" class="myworld-thumb" title="Мой Мир">
+                    <svg viewBox="0 0 60 36" width="100%" height="100%">
+                      <rect width="60" height="36" fill="#4f85b8"/>
+                      <path d="M0 24 Q15 20 30 25 T60 22 L60 36 L0 36 Z" fill="#2b557c"/>
+                      <ellipse cx="22" cy="19" rx="7" ry="4" fill="#e8e2d5"/>
+                      <circle cx="28" cy="16" r="2.5" fill="#e8e2d5"/>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <hr class="services-divider" />
+
+            <!-- Одноклассники (official OK.ru orange square silhouette logo) -->
+            <div class="service-item">
+              <svg class="service-icon" viewBox="0 0 48 48" aria-label="OK.ru official logo">
+                <rect width="48" height="48" rx="9" fill="#EE8208"/>
+                <path fill="#FFFFFF" d="M24 23.6c-4.3 0-7.8-3.5-7.8-7.8S19.7 8 24 8s7.8 3.5 7.8 7.8-3.5 7.8-7.8 7.8zm0-11.2c-1.9 0-3.4 1.5-3.4 3.4s1.5 3.4 3.4 3.4 3.4-1.5 3.4-3.4-1.5-3.4-3.4-3.4z"/>
+                <path fill="#FFFFFF" d="M33.2 26.5c-.7-1.1-2-1.4-3.1-.7-1.8 1.2-3.9 1.8-6.1 1.8s-4.3-.6-6.1-1.8c-1.1-.7-2.4-.4-3.1.7-.7 1.1-.4 2.4.7 3.1 1.7 1.1 3.7 1.9 5.7 2.2l-5.1 5.1c-.9.9-.9 2.3 0 3.2.4.4 1 .7 1.6.7s1.2-.2 1.6-.7l4.6-4.6 4.6 4.6c.4.4 1 .7 1.6.7s1.2-.2 1.6-.7c.9-.9.9-2.3 0-3.2l-5.1-5.1c2-.3 4-1.1 5.7-2.2 1.1-.7 1.4-2 .7-3.1z"/>
+              </svg>
+              <div class="service-body">
+                <a href="https://ok.ru/" target="_blank" rel="noopener" class="service-title" data-i18n="srv_ok">Одноклассники</a>
+                <div class="service-sub">
+                  <a href="https://ok.ru/" target="_blank" rel="noopener" data-i18n="srv_ok_login">Войти</a>
+                  <span data-i18n="srv_or">или</span>
+                  <a href="https://ok.ru/dk?st.cmd=anonymRegistrationEnterPhone" target="_blank" rel="noopener" data-i18n="srv_ok_reg">зарегистрироваться</a>
+                </div>
+              </div>
+            </div>
+
+            <hr class="services-divider" />
+
+            <!-- ICQ -->
+            <div class="service-item">
+              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <g fill="#5cb811">
+                  <ellipse cx="12" cy="5.5" rx="3" ry="4" />
+                  <ellipse cx="12" cy="18.5" rx="3" ry="4" />
+                  <ellipse cx="5.5" cy="12" rx="4" ry="3" />
+                  <ellipse cx="18.5" cy="12" rx="4" ry="3" />
+                  <ellipse cx="7.4" cy="7.4" rx="3.2" ry="2.6" transform="rotate(45 7.4 7.4)" />
+                  <ellipse cx="16.6" cy="16.6" rx="3.2" ry="2.6" transform="rotate(45 16.6 16.6)" />
+                  <ellipse cx="16.6" cy="7.4" rx="3.2" ry="2.6" transform="rotate(-45 16.6 7.4)" />
+                  <ellipse cx="7.4" cy="16.6" rx="3.2" ry="2.6" transform="rotate(-45 7.4 16.6)" />
+                </g>
+                <circle cx="12" cy="12" r="2.8" fill="#ffcc00" />
+              </svg>
+              <div class="service-body">
+                <a href="https://icq.com/" target="_blank" rel="noopener" class="service-title">ICQ</a>
+                <span class="service-sub" data-i18n="srv_icq_sub">с яркими темами</span>
+              </div>
+            </div>
+
+            <hr class="services-divider" />
+
+            <!-- Деньги -->
+            <div class="service-item">
+              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="5" width="20" height="14" rx="2" fill="#f79f1f" stroke="#d97a00" />
+                <rect x="13" y="9" width="9" height="6" rx="1" fill="#ffd166" />
+                <circle cx="16" cy="12" r="1.3" fill="#b36500" />
+              </svg>
+              <div class="service-body">
+                <a href="https://money.mail.ru/" target="_blank" rel="noopener" class="service-title" data-i18n="srv_money">Деньги</a>
+              </div>
+            </div>
+
+            <hr class="services-divider" />
+
+            <!-- Товары -->
+            <div class="service-item">
+              <svg class="service-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h3l2.2 9.5h9.5l2-6.5H7.2" fill="none" stroke="#1e75c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="9.5" cy="18.5" r="1.8" fill="#f07c00"/>
+                <circle cx="16.5" cy="18.5" r="1.8" fill="#f07c00"/>
+              </svg>
+              <div class="service-body">
+                <a href="https://torg.mail.ru/" target="_blank" rel="noopener" class="service-title" data-i18n="srv_goods">Товары</a>
+                <span class="service-sub" data-i18n="srv_goods_sub">— техника для кухни</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- CENTER COLUMN (MAIN) -->
+      <section class="col-center">
+        <!-- Search Bar -->
+        <div class="search-section stage" id="stage-search">
+          <div class="search-tabs" role="tablist">
+            <button type="button" class="search-tab active" data-search-mode="web" data-i18n="search_web">Поиск в интернете</button>
+            <button type="button" class="search-tab" data-search-mode="images" data-i18n="search_images">Картинки</button>
+            <button type="button" class="search-tab" data-search-mode="video" data-i18n="search_video">Видео</button>
+            <button type="button" class="search-tab" data-search-mode="discussions" data-i18n="search_discussions">Обсуждения</button>
+            <button type="button" class="search-tab" data-search-mode="answers" data-i18n="search_answers">Ответы</button>
+          </div>
+          <form class="search-form" id="portal-search-form" action="https://go.mail.ru/search" method="GET" target="_blank">
+            <input type="text" name="q" id="portal-search-input" class="search-input" placeholder="" autocomplete="off" />
+            <button type="submit" class="search-btn" data-i18n="search_btn">Найти</button>
+          </form>
+        </div>
+
+        <!-- News Tabs -->
+        <div class="news-tabs stage" id="stage-tabs" role="tablist">
+          <button type="button" class="news-tab active" data-cat="news" data-i18n="cat_news">Новости</button>
+          <button type="button" class="news-tab" data-cat="sport" data-i18n="cat_sport">Спорт</button>
+          <button type="button" class="news-tab" data-cat="auto" data-i18n="cat_auto">Авто</button>
+          <button type="button" class="news-tab" data-cat="afisha" data-i18n="cat_afisha">Афиша</button>
+          <button type="button" class="news-tab" data-cat="lady" data-i18n="cat_lady">Леди</button>
+          <button type="button" class="news-tab" data-cat="hitech" data-i18n="cat_hitech">Hi-Tech</button>
+        </div>
+
+        <div class="rss-status-bar stage" id="stage-news-meta">
+          <span id="rss-status-text" data-i18n="rss_loading">Загрузка новостей...</span>
+          <button type="button" class="rss-refresh-btn" id="rss-refresh-btn" data-i18n="rss_refresh">Обновить</button>
+        </div>
+
+        <!-- RSS Articles Area -->
+        <div class="news-content stage" id="stage-news">
+          <div id="news-container"></div>
+        </div>
+
+        <!-- Classic 2011 Info Widget -->
+        <section class="info-strip stage" id="stage-info">
+          <div class="info-city-line">
+            <strong data-i18n="info_city">Париж</strong>
+            <span id="live-date-time">—</span>
+          </div>
+          <div class="info-grid">
+            <div>
+              <a href="https://pogoda.mail.ru/" target="_blank" rel="noopener" class="info-box-title" data-i18n="info_weather">Погода</a>
+              <div class="weather-row">
+                <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
+                  <circle cx="10" cy="9" r="5" fill="#ffb81c"/>
+                  <path d="M9 18h12a4 4 0 0 0 0-8 5 5 0 0 0-9.6-1.5A3.5 3.5 0 0 0 9 18z" fill="#dbe6f2" stroke="#8fa6bd"/>
+                </svg>
+                <div>
+                  <div class="weather-temp">+5°</div>
+                  <div style="font-size:10px;color:#666;" data-i18n="info_tomorrow">завтра +6°</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <a href="https://news.mail.ru/currency/" target="_blank" rel="noopener" class="info-box-title" data-i18n="info_rates">Курсы валют</a>
+              <div class="currency-row">
+                <div>$ 1.04 <span class="cur-up">+0.002</span></div>
+                <div>€ 1.00 <span class="cur-down">-0.001</span></div>
+              </div>
+            </div>
+            <div>
+              <a href="https://horo.mail.ru/" target="_blank" rel="noopener" class="info-box-title" data-i18n="info_horoscope">Гороскопы</a>
+              <div class="horoscope-text" data-i18n="info_horoscope_text">Скорпион — удачный день для новых начинаний.</div>
+            </div>
+          </div>
+          <div class="quick-services-row">
+            <a href="https://tv.mail.ru/" target="_blank" rel="noopener" data-i18n="info_tv">ТВ программа</a>
+            <a href="https://rabota.mail.ru/" target="_blank" rel="noopener" data-i18n="info_jobs">Работа</a>
+            <a href="https://games.mail.ru/" target="_blank" rel="noopener" data-i18n="info_online_games">Онлайн игры</a>
+          </div>
+        </section>
+      </section>
+
+      <!-- RIGHT COLUMN (250px) -->
+      <aside class="col-right stage" id="stage-right">
+        <!-- 2010-2012 Style Ad Banner -->
+        <div class="ad-banner">
+          <div class="ad-banner-title" data-i18n="ad_title">Все, что тебе нужно!</div>
+          <div class="ad-grid">
+            <a href="https://sportmail.ru/" target="_blank" rel="noopener" class="ad-tile">
+              <span style="color:#37a81c;">●</span> <span data-i18n="cat_sport">Спорт</span>
+            </a>
+            <a href="https://games.mail.ru/" target="_blank" rel="noopener" class="ad-tile">
+              <span style="color:#ff8800;">●</span> <span data-i18n="nav_games">Игры</span>
+            </a>
+            <a href="https://love.mail.ru/" target="_blank" rel="noopener" class="ad-tile">
+              <span style="color:#e03131;">●</span> <span data-i18n="nav_dating">Знакомства</span>
+            </a>
+            <a href="https://auto.mail.ru/" target="_blank" rel="noopener" class="ad-tile">
+              <span style="color:#1c7ed6;">●</span> <span data-i18n="cat_auto">Авто</span>
+            </a>
+          </div>
+          <a href="https://mail.ru/" target="_blank" rel="noopener" class="ad-install-btn" data-i18n="ad_cta">Открыть</a>
+          <div class="ad-badge" data-i18n="ad_label">Реклама 16+</div>
+        </div>
+
+        <!-- Games Section -->
+        <section aria-label="Игры Mail.Ru">
+          <a href="https://games.mail.ru/" target="_blank" rel="noopener" class="games-block-title" data-i18n="nav_games">Игры</a>
+          <div class="games-grid">
+            <a href="https://games.mail.ru/" target="_blank" rel="noopener" class="game-card">
+              <div class="game-thumb" style="background:linear-gradient(135deg,#1d4e31,#2c7a4b);">
+                <span class="game-tag" style="background:#d97300;" data-i18n="game_mini">Мини</span>
+              </div>
+              <span class="game-name" data-i18n="game_billiards">Бильярд восьмерка</span>
+            </a>
+            <a href="https://games.mail.ru/" target="_blank" rel="noopener" class="game-card">
+              <div class="game-thumb" style="background:linear-gradient(135deg,#1b2a59,#2f4da8);">
+                <span class="game-tag" style="background:#1c7ed6;" data-i18n="game_card">Карты</span>
+              </div>
+              <span class="game-name">Poker Arena</span>
+            </a>
+            <a href="https://games.mail.ru/" target="_blank" rel="noopener" class="game-card">
+              <div class="game-thumb" style="background:linear-gradient(135deg,#662614,#b04a26);">
+                <span class="game-tag" style="background:#e03131;" data-i18n="game_action">Экшен</span>
+              </div>
+              <span class="game-name">Skyforge</span>
+            </a>
+            <a href="https://games.mail.ru/" target="_blank" rel="noopener" class="game-card">
+              <div class="game-thumb" style="background:linear-gradient(135deg,#3b2c4f,#664d85);">
+                <span class="game-tag" style="background:#5c940d;" data-i18n="game_strategy">Стратегия</span>
+              </div>
+              <span class="game-name" data-i18n="game_war">Войны Престолов</span>
+            </a>
+          </div>
+          <div class="games-footer-links">
+            <div><a href="https://games.mail.ru/" target="_blank" rel="noopener" data-i18n="games_client">Клиентские</a><span>13</span></div>
+            <div><a href="https://games.mail.ru/" target="_blank" rel="noopener" data-i18n="games_browser">Браузерные</a><span>30</span></div>
+            <div><a href="https://games.mail.ru/" target="_blank" rel="noopener" data-i18n="games_mini">Мини-игры</a><span>46</span></div>
+            <div><a href="https://games.mail.ru/" target="_blank" rel="noopener" data-i18n="games_all">Все игры →</a></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="portal-footer stage" id="stage-footer">
+      <div>
+        <a href="https://mail.ru/" target="_blank" rel="noopener">Mail.Ru</a>
+        <a href="https://corp.mail.ru/" target="_blank" rel="noopener" data-i18n="foot_about">О компании</a>
+        <a href="https://sales.mail.ru/" target="_blank" rel="noopener" data-i18n="foot_ads">Реклама</a>
+        <a href="https://team.mail.ru/" target="_blank" rel="noopener" data-i18n="foot_jobs">Вакансии</a>
+      </div>
+      <div>
+        <a href="https://help.mail.ru/" target="_blank" rel="noopener" data-i18n="foot_help">Помощь</a>
+        <span>© Mail.Ru, 2011</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------------------
+         1. MULTILINGUAL DICTIONARY (RU / PL / EN)
+         ----------------------------------------- */
+      const I18N = {
+        ru: {
+          nav_mailru: "Mail.Ru",
+          nav_mail: "Почта",
+          nav_myworld: "Мой Мир",
+          nav_ok: "Одноклассники",
+          nav_games: "Игры",
+          nav_dating: "Знакомства",
+          nav_news: "Новости",
+          nav_search: "Поиск",
+          nav_all: "Все проекты ▾",
+          nav_register: "Регистрация",
+          nav_login: "Вход",
+          login_title: "Почта",
+          login_user_placeholder: "имя ящика",
+          login_pass_placeholder: "пароль",
+          login_btn: "Войти",
+          login_forgot: "Забыли пароль?",
+          login_remember: "запомнить",
+          login_register: "Регистрация в почте",
+          login_register_sub: "с яркими темами оформления",
+          login_note: "Перенаправление на официальную страницу входа Mail.Ru (пароли не сохраняются).",
+          srv_agent: "Агент Mail.Ru",
+          srv_agent_sub: "звонки по всему миру",
+          srv_myworld: "Мой Мир",
+          srv_myworld_sub: "Популярные фото:",
+          srv_ok: "Одноклассники",
+          srv_ok_login: "Войти",
+          srv_or: "или",
+          srv_ok_reg: "зарегистрироваться",
+          srv_icq_sub: "с яркими темами",
+          srv_money: "Деньги",
+          srv_goods: "Товары",
+          srv_goods_sub: "— техника для кухни",
+          search_web: "Поиск в интернете",
+          search_images: "Картинки",
+          search_video: "Видео",
+          search_discussions: "Обсуждения",
+          search_answers: "Ответы",
+          search_btn: "Найти",
+          cat_news: "Новости",
+          cat_sport: "Спорт",
+          cat_auto: "Авто",
+          cat_afisha: "Афиша",
+          cat_lady: "Леди",
+          cat_hitech: "Hi-Tech",
+          rss_loading: "Загрузка лент RSS...",
+          rss_refresh: "Обновить",
+          rss_loaded_info: "Обновлено ({count} материалов из {sources} лент)",
+          rss_cached_info: "Показано из кэша ({count} материалов)",
+          rss_error_info: "Не удалось обновить часть лент. Попробуйте позже.",
+          rss_empty: "В этой рубрике пока нет свежих материалов.",
+          info_city: "Париж",
+          info_weather: "Погода",
+          info_tomorrow: "завтра +6°",
+          info_rates: "Курсы валют",
+          info_horoscope: "Гороскопы",
+          info_horoscope_text: "Скорпион — удачный день для новых начинаний.",
+          info_tv: "ТВ программа",
+          info_jobs: "Работа",
+          info_online_games: "Онлайн игры",
+          ad_title: "Все, что тебе нужно!",
+          ad_cta: "Открыть",
+          ad_label: "Реклама 16+",
+          game_mini: "Мини",
+          game_card: "Карты",
+          game_action: "Экшен",
+          game_strategy: "Стратегия",
+          game_billiards: "Бильярд восьмерка",
+          game_war: "Войны Престолов",
+          games_client: "Клиентские",
+          games_browser: "Браузерные",
+          games_mini: "Мини-игры",
+          games_all: "Все игры →",
+          foot_about: "О компании",
+          foot_ads: "Реклама",
+          foot_jobs: "Вакансии",
+          foot_help: "Помощь"
+        },
+        pl: {
+          nav_mailru: "Mail.Ru",
+          nav_mail: "Poczta",
+          nav_myworld: "Mój Świat",
+          nav_ok: "Odnoklassniki",
+          nav_games: "Gry",
+          nav_dating: "Randki",
+          nav_news: "Wiadomości",
+          nav_search: "Szukaj",
+          nav_all: "Wszystkie projekty ▾",
+          nav_register: "Rejestracja",
+          nav_login: "Logowanie",
+          login_title: "Poczta",
+          login_user_placeholder: "nazwa konta",
+          login_pass_placeholder: "hasło",
+          login_btn: "Zaloguj",
+          login_forgot: "Nie pamiętasz hasła?",
+          login_remember: "zapamiętaj",
+          login_register: "Rejestracja poczty",
+          login_register_sub: "z motywami graficznymi",
+          login_note: "Przekierowanie na oficjalną stronę logowania Mail.Ru (hasła nie są zapisywane).",
+          srv_agent: "Agent Mail.Ru",
+          srv_agent_sub: "połączenia na cały świat",
+          srv_myworld: "Mój Świat",
+          srv_myworld_sub: "Popularne zdjęcia:",
+          srv_ok: "Odnoklassniki",
+          srv_ok_login: "Zaloguj",
+          srv_or: "lub",
+          srv_ok_reg: "zarejestruj się",
+          srv_icq_sub: "z motywami",
+          srv_money: "Pieniądze",
+          srv_goods: "Produkty",
+          srv_goods_sub: "— sprzęt kuchenny",
+          search_web: "Szukaj w sieci",
+          search_images: "Obrazy",
+          search_video: "Wideo",
+          search_discussions: "Dyskusje",
+          search_answers: "Odpowiedzi",
+          search_btn: "Szukaj",
+          cat_news: "Wiadomości",
+          cat_sport: "Sport",
+          cat_auto: "Auto",
+          cat_afisha: "Kultura",
+          cat_lady: "Kobieta",
+          cat_hitech: "Hi-Tech",
+          rss_loading: "Ładowanie kanałów RSS...",
+          rss_refresh: "Odśwież",
+          rss_loaded_info: "Zaktualizowano ({count} artykułów z {sources} źródeł)",
+          rss_cached_info: "Z pamięci podręcznej ({count} artykułów)",
+          rss_error_info: "Część kanałów RSS jest chwilowo niedostępna.",
+          rss_empty: "Brak aktualnych artykułów w tej kategorii.",
+          info_city: "Paryż",
+          info_weather: "Pogoda",
+          info_tomorrow: "jutro +6°",
+          info_rates: "Kursy walut",
+          info_horoscope: "Horoskop",
+          info_horoscope_text: "Skorpion — dobry dzień na nowe projekty.",
+          info_tv: "Program TV",
+          info_jobs: "Praca",
+          info_online_games: "Gry online",
+          ad_title: "Wszystko, czego potrzebujesz!",
+          ad_cta: "Otwórz",
+          ad_label: "Reklama 16+",
+          game_mini: "Mini",
+          game_card: "Karty",
+          game_action: "Akcja",
+          game_strategy: "Strategia",
+          game_billiards: "Bilard ósemka",
+          game_war: "Wojny Tronów",
+          games_client: "Klientowe",
+          games_browser: "Przeglądarkowe",
+          games_mini: "Mini-gry",
+          games_all: "Wszystkie gry →",
+          foot_about: "O firmie",
+          foot_ads: "Reklama",
+          foot_jobs: "Kariera",
+          foot_help: "Pomoc"
+        },
+        en: {
+          nav_mailru: "Mail.Ru",
+          nav_mail: "Mail",
+          nav_myworld: "My World",
+          nav_ok: "Odnoklassniki",
+          nav_games: "Games",
+          nav_dating: "Dating",
+          nav_news: "News",
+          nav_search: "Search",
+          nav_all: "All projects ▾",
+          nav_register: "Sign up",
+          nav_login: "Sign in",
+          login_title: "Mail",
+          login_user_placeholder: "username",
+          login_pass_placeholder: "password",
+          login_btn: "Sign in",
+          login_forgot: "Forgot password?",
+          login_remember: "remember",
+          login_register: "Create an account",
+          login_register_sub: "with colorful themes",
+          login_note: "Redirecting to official Mail.Ru sign-in page (passwords are never stored).",
+          srv_agent: "Mail.Ru Agent",
+          srv_agent_sub: "worldwide calls",
+          srv_myworld: "My World",
+          srv_myworld_sub: "Popular photos:",
+          srv_ok: "Odnoklassniki",
+          srv_ok_login: "Sign in",
+          srv_or: "or",
+          srv_ok_reg: "register",
+          srv_icq_sub: "with bright themes",
+          srv_money: "Money",
+          srv_goods: "Shopping",
+          srv_goods_sub: "— kitchen appliances",
+          search_web: "Web search",
+          search_images: "Images",
+          search_video: "Video",
+          search_discussions: "Discussions",
+          search_answers: "Answers",
+          search_btn: "Search",
+          cat_news: "News",
+          cat_sport: "Sport",
+          cat_auto: "Auto",
+          cat_afisha: "Entertainment",
+          cat_lady: "Lifestyle",
+          cat_hitech: "Hi-Tech",
+          rss_loading: "Loading RSS feeds...",
+          rss_refresh: "Refresh",
+          rss_loaded_info: "Updated ({count} articles from {sources} feeds)",
+          rss_cached_info: "Loaded from cache ({count} articles)",
+          rss_error_info: "Some RSS feeds are temporarily unavailable.",
+          rss_empty: "No recent articles found in this category.",
+          info_city: "Paris",
+          info_weather: "Weather",
+          info_tomorrow: "tomorrow +6°",
+          info_rates: "Exchange rates",
+          info_horoscope: "Horoscopes",
+          info_horoscope_text: "Scorpio — a favorable day for new beginnings.",
+          info_tv: "TV Guide",
+          info_jobs: "Jobs",
+          info_online_games: "Online games",
+          ad_title: "Everything you need!",
+          ad_cta: "Open",
+          ad_label: "Ad 16+",
+          game_mini: "Mini",
+          game_card: "Cards",
+          game_action: "Action",
+          game_strategy: "Strategy",
+          game_billiards: "8-Ball Billiards",
+          game_war: "Throne Wars",
+          games_client: "Client games",
+          games_browser: "Browser games",
+          games_mini: "Mini-games",
+          games_all: "All games →",
+          foot_about: "About",
+          foot_ads: "Advertising",
+          foot_jobs: "Careers",
+          foot_help: "Help"
+        }
+      };
+
+      /* -----------------------------------------
+         2. ALL 14 RSS FEEDS (Original Languages)
+         ----------------------------------------- */
+      const RSS_FEEDS = [
+        // Polish media
+        { name: "Onet", url: "https://wiadomosci.onet.pl/.feed", defaultCat: "news" },
+        { name: "WP Wiadomości", url: "http://wiadomosci.wp.pl/rss.xml", defaultCat: "news" },
+        { name: "Gazeta Wyborcza", url: "https://wyborcza.pl/pub/rss/najnowsze_wyborcza.xml", defaultCat: "news" },
+        { name: "Newsweek Polska", url: "https://www.newsweek.pl/rss.xml", defaultCat: "news" },
+        { name: "RMF24", url: "https://www.rmf24.pl/feed", defaultCat: "news" },
+        { name: "Polsat News", url: "https://www.polsatnews.pl/rss/wszystkie.xml", defaultCat: "news" },
+        // Russian media
+        { name: "Lenta.ru", url: "https://lenta.ru/rss", defaultCat: "news" },
+        { name: "РИА Новости", url: "https://ria.ru/export/rss2/index.xml", defaultCat: "news" },
+        { name: "ТАСС", url: "https://tass.ru/rss/v2.xml", defaultCat: "news" },
+        { name: "Газета.Ru", url: "https://www.gazeta.ru/export/rss/first.xml", defaultCat: "news" },
+        { name: "Meduza", url: "https://meduza.io/rss/all", defaultCat: "news" },
+        // Russian people / entertainment
+        { name: "StarHit", url: "http://www.starhit.ru/rss/", defaultCat: "lady" },
+        { name: "7Дней", url: "https://7days.ru/rss/section/caravan/", defaultCat: "lady" },
+        { name: "Spletnik", url: "http://www.spletnik.ru/rss/kino", defaultCat: "afisha" }
+      ];
+
+      /* Keyword-based auto-categorization (RU / PL / EN) */
+      const CATEGORY_RULES = [
+        {
+          cat: "sport",
+          re: /спорт|футбол|хоккей|теннис|матч|чемпион|олимпи|гол|бокс|биатлон|nba|ufc|фифа|уефа|sport|mecz|piłka|lig[ai]|piłkarz|skoki|formula|f1|football|tennis|match|league|goal/i
+        },
+        {
+          cat: "auto",
+          re: /авто|машин|дорог|гибдд|дтп|двигател|tesla|toyota|bmw|mercedes|lada|audi|volkswagen|шины|бензин|samochód|samochod|kierowc|wypadek|droga|auto|car|drive|vehicle|motor/i
+        },
+        {
+          cat: "hitech",
+          re: /технолог|смартфон|айфон|iphone|android|apple|google|microsoft|нейросет|ии|ai|космос|робот|процессор|компьютер|интернет|хакер|гаджет|наук|научн|tech|smartfon|komputer|sztuczn[aą] inteligencj|aplikacj|cyber|science|software/i
+        },
+        {
+          cat: "afisha",
+          re: /кино|фильм|сериал|театр|концерт|фестивал|музык|актер|актрис|режиссер|премьер|афиш|книг|выставк|kino|film|serial|koncert|teatr|muzyk|aktor|movie|cinema|concert|festival|show/i
+        },
+        {
+          cat: "lady",
+          re: /мода|стиль|красот|звезд|свадьб|беремен|развод|отношени|диета|макияж|шоу-бизнес|знаменит|певиц|похуде|роман|gwiazd|moda|urod|ślub|związek|celebrity|fashion|beauty|wedding/i
+        }
+      ];
+
+      /* State */
+      let currentLang = localStorage.getItem("mailru_lang") || "ru";
+      let currentCategory = "news";
+      let currentSearchMode = "web";
+      let allArticles = [];
+      let loadedSourcesCount = 0;
+      const CACHE_KEY = "mailru_rss_cache_v1";
+      const CACHE_TTL_MS = 10 * 60 * 1000;
+
+      /* Helpers */
+      function t(key) {
+        return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
+      }
+
+      function stripHtml(str) {
+        if (!str) return "";
+        const tmp = document.createElement("div");
+        tmp.innerHTML = str;
+        return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function classifyArticle(title, desc, defaultCat) {
+        const text = `${title} ${desc}`;
+        for (const rule of CATEGORY_RULES) {
+          if (rule.re.test(text)) return rule.cat;
+        }
+        return defaultCat || "news";
+      }
+
+      function formatDate(dateStr) {
+        if (!dateStr) return "";
+        const d = new Date(dateStr);
+        if (isNaN(d.getTime())) return "";
+        const locale = currentLang === "pl" ? "pl-PL" : currentLang === "en" ? "en-GB" : "ru-RU";
+        try {
+          return d.toLocaleString(locale, {
+            day: "numeric",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (e) {
+          return d.toLocaleDateString();
+        }
+      }
+
+      function updateLiveClock() {
+        const el = document.getElementById("live-date-time");
+        if (!el) return;
+        const now = new Date();
+        const locale = currentLang === "pl" ? "pl-PL" : currentLang === "en" ? "en-GB" : "ru-RU";
+        try {
+          el.textContent = " " + now.toLocaleString(locale, {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (e) {
+          el.textContent = " " + now.toLocaleTimeString();
+        }
+      }
+
+      /* -----------------------------------------
+         3. APPLY LANGUAGE (NO PAGE RELOAD)
+         ----------------------------------------- */
+      function applyLanguage(lang) {
+        if (!I18N[lang]) lang = "ru";
+        currentLang = lang;
+        localStorage.setItem("mailru_lang", lang);
+        document.documentElement.lang = lang;
+
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.lang === lang);
+        });
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          el.textContent = t(key);
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-placeholder");
+          el.setAttribute("placeholder", t(key));
+        });
+
+        updateLiveClock();
+        updateStatusText();
+        renderNews(currentCategory);
+      }
+
+      /* -----------------------------------------
+         4. RSS FETCHING (CORS PROXIES + CACHE)
+         ----------------------------------------- */
+      function extractImageFromItem(item) {
+        if (item.thumbnail && /^https?:\/\//i.test(item.thumbnail)) {
+          return item.thumbnail;
+        }
+        if (item.enclosure && item.enclosure.link && /^https?:\/\//i.test(item.enclosure.link)) {
+          const type = (item.enclosure.type || "").toLowerCase();
+          if (!type || type.startsWith("image/")) {
+            return item.enclosure.link;
+          }
+        }
+        const desc = item.description || item.content || "";
+        const imgMatch = desc.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+        if (imgMatch && imgMatch[1]) {
+          return imgMatch[1];
+        }
+        return "";
+      }
+
+      async function fetchViaRss2Json(feed) {
+        const endpoint = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed.url);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        try {
+          const res = await fetch(endpoint, { signal: controller.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data.status !== "ok" || !Array.isArray(data.items)) {
+            throw new Error("Invalid rss2json response");
+          }
+          return data.items.slice(0, 12).map((item) => {
+            const title = stripHtml(item.title);
+            const desc = stripHtml(item.description).slice(0, 150);
+            const img = extractImageFromItem(item);
+            return {
+              title,
+              link: item.link || "#",
+              desc,
+              pubDate: item.pubDate || "",
+              timestamp: item.pubDate ? new Date(item.pubDate).getTime() || 0 : 0,
+              image: img,
+              source: feed.name,
+              category: classifyArticle(title, desc, feed.defaultCat)
+            };
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchViaAllOrigins(feed) {
+        const endpoint = "https://api.allorigins.win/raw?url=" + encodeURIComponent(feed.url);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 9000);
+        try {
+          const res = await fetch(endpoint, { signal: controller.signal });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const xmlText = await res.text();
+          const parser = new DOMParser();
+          const xml = parser.parseFromString(xmlText, "text/xml");
+          const nodes = Array.from(xml.querySelectorAll("item")).slice(0, 12);
+          if (!nodes.length) throw new Error("No items in XML");
+          return nodes.map((node) => {
+            const title = stripHtml(node.querySelector("title")?.textContent || "");
+            const link = (node.querySelector("link")?.textContent || "#").trim();
+            const rawDesc = node.querySelector("description")?.textContent || "";
+            const desc = stripHtml(rawDesc).slice(0, 150);
+            const pubDate = node.querySelector("pubDate")?.textContent || "";
+            let img = "";
+            const mediaContent = node.getElementsByTagName("media:content")[0];
+            const mediaThumb = node.getElementsByTagName("media:thumbnail")[0];
+            const enclosure = node.querySelector("enclosure");
+            if (mediaContent && mediaContent.getAttribute("url")) {
+              img = mediaContent.getAttribute("url");
+            } else if (mediaThumb && mediaThumb.getAttribute("url")) {
+              img = mediaThumb.getAttribute("url");
+            } else if (enclosure && enclosure.getAttribute("url")) {
+              const tAttr = (enclosure.getAttribute("type") || "").toLowerCase();
+              if (!tAttr || tAttr.startsWith("image/")) {
+                img = enclosure.getAttribute("url");
+              }
+            } else {
+              const m = rawDesc.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
+              if (m && m[1]) img = m[1];
+            }
+            return {
+              title,
+              link,
+              desc,
+              pubDate,
+              timestamp: pubDate ? new Date(pubDate).getTime() || 0 : 0,
+              image: img,
+              source: feed.name,
+              category: classifyArticle(title, desc, feed.defaultCat)
+            };
+          });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function fetchFeed(feed) {
+        try {
+          return await fetchViaRss2Json(feed);
+        } catch (err1) {
+          return await fetchViaAllOrigins(feed);
+        }
+      }
+
+      function deduplicateAndSort(articles) {
+        const seen = new Set();
+        const result = [];
+        for (const a of articles) {
+          if (!a.title || a.title.length < 4) continue;
+          const key = a.title.toLowerCase().slice(0, 70);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          result.push(a);
+        }
+        result.sort((a, b) => b.timestamp - a.timestamp);
+        return result;
+      }
+
+      function updateStatusText(customMode) {
+        const statusEl = document.getElementById("rss-status-text");
+        if (!statusEl) return;
+        if (customMode === "loading") {
+          statusEl.textContent = t("rss_loading");
+          return;
+        }
+        if (customMode === "cache") {
+          statusEl.textContent = t("rss_cached_info").replace("{count}", String(allArticles.length));
+          return;
+        }
+        if (allArticles.length > 0) {
+          statusEl.textContent = t("rss_loaded_info")
+            .replace("{count}", String(allArticles.length))
+            .replace("{sources}", String(loadedSourcesCount));
+        } else {
+          statusEl.textContent = t("rss_error_info");
+        }
+      }
+
+      async function loadAllFeeds(forceRefresh = false) {
+        const container = document.getElementById("news-container");
+        if (!forceRefresh) {
+          try {
+            const rawCache = localStorage.getItem(CACHE_KEY);
+            if (rawCache) {
+              const cached = JSON.parse(rawCache);
+              if (cached && Array.isArray(cached.items) && cached.items.length > 0 && Date.now() - cached.savedAt < CACHE_TTL_MS) {
+                allArticles = cached.items;
+                loadedSourcesCount = cached.sources || RSS_FEEDS.length;
+                updateStatusText("cache");
+                renderNews(currentCategory);
+                return;
+              }
+            }
+          } catch (e) {
+            // ignore cache error
+          }
+        }
+
+        updateStatusText("loading");
+        const newsWrap = document.getElementById("stage-news");
+        if (newsWrap) newsWrap.classList.add("loading-fade");
+
+        const collected = [];
+        let okSources = 0;
+
+        const results = await Promise.allSettled(RSS_FEEDS.map((f) => fetchFeed(f)));
+        results.forEach((res) => {
+          if (res.status === "fulfilled" && Array.isArray(res.value) && res.value.length > 0) {
+            okSources++;
+            collected.push(...res.value);
+          }
+        });
+
+        allArticles = deduplicateAndSort(collected);
+        loadedSourcesCount = okSources;
+
+        if (allArticles.length > 0) {
+          try {
+            localStorage.setItem(CACHE_KEY, JSON.stringify({
+              savedAt: Date.now(),
+              sources: okSources,
+              items: allArticles
+            }));
+          } catch (e) {
+            // ignore quota errors
+          }
+        } else if (container) {
+          container.innerHTML = `<div class="news-empty-note">${escapeHtml(t("rss_error_info"))}</div>`;
+        }
+
+        updateStatusText();
+        renderNews(currentCategory);
+        if (newsWrap) newsWrap.classList.remove("loading-fade");
+      }
+
+      /* -----------------------------------------
+         5. RENDER NEWS BY CATEGORY
+         ----------------------------------------- */
+      function renderNews(cat) {
+        const container = document.getElementById("news-container");
+        if (!container) return;
+
+        let list = allArticles.filter((a) => a.category === cat);
+        if (cat === "news" && list.length < 8) {
+          list = allArticles;
+        }
+
+        if (!list.length) {
+          container.innerHTML = `<div class="news-empty-note">${escapeHtml(t("rss_empty"))}</div>`;
+          return;
+        }
+
+        // Prefer first article with a real image for the lead slot
+        let leadIndex = list.findIndex((a) => a.image && /^https?:\/\//i.test(a.image));
+        if (leadIndex === -1) leadIndex = 0;
+        const lead = list[leadIndex];
+        const rest = list.filter((_, i) => i !== leadIndex).slice(0, 12);
+
+        const hasImage = lead.image && /^https?:\/\//i.test(lead.image);
+        const leadDate = formatDate(lead.pubDate);
+
+        let html = `<article class="lead-article">`;
+        if (hasImage) {
+          html += `
+            <a href="${escapeHtml(lead.link)}" target="_blank" rel="noopener" class="lead-thumb-link">
+              <img src="${escapeHtml(lead.image)}" alt="" class="lead-thumb" loading="lazy"
+                   onload="this.classList.add('loaded')"
+                   onerror="this.parentElement.style.display='none'" />
+            </a>`;
+        }
+        html += `
+          <div class="lead-body">
+            <a href="${escapeHtml(lead.link)}" target="_blank" rel="noopener" class="lead-title">${escapeHtml(lead.title)}</a>
+            ${lead.desc ? `<div class="lead-desc">${escapeHtml(lead.desc)}</div>` : ""}
+            <div class="article-meta">${escapeHtml(lead.source)}${leadDate ? " · " + escapeHtml(leadDate) : ""}</div>
+          </div>
+        </article>`;
+
+        html += `<ul class="news-list">`;
+        rest.forEach((item) => {
+          const dStr = formatDate(item.pubDate);
+          const prefix =
+            cat === "news" && item.category !== "news"
+              ? `<span class="news-cat-prefix">${escapeHtml(t("cat_" + item.category))}</span>`
+              : "";
+          html += `
+            <li>
+              ${prefix}<a href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${escapeHtml(item.title)}</a>
+              <span class="news-source-tag">${escapeHtml(item.source)}${dStr ? ", " + escapeHtml(dStr) : ""}</span>
+            </li>`;
+        });
+        html += `</ul>`;
+
+        container.innerHTML = html;
+      }
+
+      /* -----------------------------------------
+         6. EVENT LISTENERS
+         ----------------------------------------- */
+      // Language switcher
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+      });
+
+      // All projects dropdown
+      const allProjToggle = document.getElementById("all-projects-toggle");
+      const allProjMenu = document.getElementById("all-projects-menu");
+      if (allProjToggle && allProjMenu) {
+        allProjToggle.addEventListener("click", (e) => {
+          e.preventDefault();
+          allProjMenu.classList.toggle("open");
+        });
+        document.addEventListener("click", (e) => {
+          if (!allProjToggle.contains(e.target) && !allProjMenu.contains(e.target)) {
+            allProjMenu.classList.remove("open");
+          }
+        });
+      }
+
+      // Login form redirect (never stores passwords)
+      const loginForm = document.getElementById("mail-login-form");
+      if (loginForm) {
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const note = document.getElementById("login-redirect-note");
+          const passInput = document.getElementById("login-password");
+          if (passInput) passInput.value = "";
+          if (note) {
+            note.textContent = t("login_note");
+            note.style.display = "block";
+          }
+          window.open("https://e.mail.ru/", "_blank", "noopener");
+        });
+      }
+
+      // Search tabs & real search submission
+      const searchForm = document.getElementById("portal-search-form");
+      const searchEndpoints = {
+        web: "https://go.mail.ru/search",
+        images: "https://go.mail.ru/search_images",
+        video: "https://go.mail.ru/search_video",
+        discussions: "https://go.mail.ru/search",
+        answers: "https://otvet.mail.ru/search"
+      };
+
+      document.querySelectorAll(".search-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".search-tab").forEach((tb) => tb.classList.remove("active"));
+          tab.classList.add("active");
+          currentSearchMode = tab.dataset.searchMode || "web";
+          if (searchForm) {
+            searchForm.action = searchEndpoints[currentSearchMode] || searchEndpoints.web;
+          }
+        });
+      });
+
+      // News category tabs with subtle transition
+      document.querySelectorAll(".news-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".news-tab").forEach((tb) => tb.classList.remove("active"));
+          tab.classList.add("active");
+          currentCategory = tab.dataset.cat || "news";
+          const newsWrap = document.getElementById("stage-news");
+          if (newsWrap) {
+            newsWrap.classList.add("loading-fade");
+            setTimeout(() => {
+              renderNews(currentCategory);
+              newsWrap.classList.remove("loading-fade");
+            }, 140);
+          } else {
+            renderNews(currentCategory);
+          }
+        });
+      });
+
+      // Manual RSS refresh
+      const refreshBtn = document.getElementById("rss-refresh-btn");
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", () => loadAllFeeds(true));
+      }
+
+      /* -----------------------------------------
+         7. PROGRESSIVE HISTORICAL LOADING (ADSL)
+         ----------------------------------------- */
+      function runProgressiveLoad() {
+        const sequence = [
+          { id: "stage-topbar", delay: 60 },
+          { id: "stage-logo", delay: 180 },
+          { id: "stage-left", delay: 320 },
+          { id: "stage-search", delay: 460 },
+          { id: "stage-tabs", delay: 600 },
+          { id: "stage-news-meta", delay: 720 },
+          { id: "stage-news", delay: 840 },
+          { id: "stage-info", delay: 1020 },
+          { id: "stage-right", delay: 1180 },
+          { id: "stage-footer", delay: 1320 }
+        ];
+        sequence.forEach((step) => {
+          setTimeout(() => {
+            const el = document.getElementById(step.id);
+            if (el) el.classList.add("visible");
+          }, step.delay);
+        });
+      }
+
+      /* Initialize */
+      window.addEventListener("load", () => {
+        applyLanguage(currentLang);
+        runProgressiveLoad();
+        loadAllFeeds(false);
+        setInterval(updateLiveClock, 60000);
+        // Periodic refresh every 10 minutes
+        setInterval(() => loadAllFeeds(true), CACHE_TTL_MS);
+      });
+    })();
+  </script>
+</body>
+</html>
